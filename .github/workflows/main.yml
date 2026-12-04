@@ -73,7 +73,9 @@ jobs:
           sudo apt-get install -y dpkg wget curl unzip zip file jq
 
       - name: Install ldid
-        uses: MOZGIII/install-ldid-action@v1.1.0
+        run: |
+          sudo wget -q https://github.com/ProcursusTeam/ldid/releases/download/v2.1.5-procursus8/ldid_linux_x86_64 -O /usr/local/bin/ldid
+          sudo chmod +x /usr/local/bin/ldid
 
       - name: Install cyan
         run: pip install --force-reinstall https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip lief
