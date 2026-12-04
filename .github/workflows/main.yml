@@ -35,7 +35,7 @@ concurrency:
 jobs:
   build:
     name: Build Glow IPA
-    runs-on: macos-latest
+    runs-on: ubuntu-latest
     permissions:
       contents: write
 
@@ -62,14 +62,21 @@ jobs:
             exit 1
           fi
 
-      - name: Install Dependencies
-        run: brew install make ldid
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
 
-      - name: Set PATH environment variable
-        run: echo "$(brew --prefix make)/libexec/gnubin" >> $GITHUB_PATH
+      - name: Install Dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y dpkg wget curl unzip zip file jq
+
+      - name: Install ldid
+        uses: MOZGIII/install-ldid-action@v1.1.0
 
       - name: Install cyan
-        run: pipx install --force https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip
+        run: pip install --force-reinstall https://github.com/asdfzxcvbn/pyzule-rw/archive/main.zip lief
 
       - name: Download Glow for Facebook
         id: download_glow
@@ -78,7 +85,6 @@ jobs:
         run: |
           api_url="https://api.github.com/repos/dayanch96/Glow/releases/latest"
 
-          # Workaround
           curl -s -H "Authorization: Bearer $GITHUB_TOKEN" "$api_url" > /dev/null
 
           response=$(curl -s -H "Authorization: Bearer $GITHUB_TOKEN" "$api_url")
